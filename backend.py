@@ -240,7 +240,7 @@ def search_songs():
             }
             
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                    search_results = ydl.extract_info(f"ytsearch5:{query}", download=False)
+                search_results = ydl.extract_info(f"ytsearch5:{query}", download=False)
                 
                 if 'entries' in search_results:
                     for entry in search_results['entries'][:5]:
