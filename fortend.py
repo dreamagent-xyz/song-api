@@ -222,7 +222,7 @@ def index():
         .song-thumbnail {
             width: 100%;
             aspect-ratio: 1;
-            background: #282828;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
             border-radius: 4px;
             margin-bottom: 12px;
             object-fit: cover;
@@ -231,6 +231,8 @@ def index():
             justify-content: center;
             font-size: 48px;
             position: relative;
+            color: rgba(255,255,255,0.9);
+            font-weight: bold;
         }
         
         .song-thumbnail img {
@@ -238,6 +240,10 @@ def index():
             height: 100%;
             object-fit: cover;
             border-radius: 4px;
+        }
+        
+        .song-thumbnail.loading {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         }
         
         .play-overlay {
@@ -818,7 +824,14 @@ def index():
                 if (search) {
                     currentSongs = data.songs;
                     displaySongs(currentSongs);
-                    document.getElementById('sectionTitle').textContent = `Search Results (${currentSongs.length})`;
+                    const resultText = currentSongs.length > 0 ? 
+                        `Search Results (${currentSongs.length})` : 
+                        'No results - Try searching YouTube...';
+                    document.getElementById('sectionTitle').textContent = resultText;
+                    
+                    if (currentSongs.length > 0 && currentSongs[0].language === 'other') {
+                        showToast(`Found ${currentSongs.length} songs on YouTube!`);
+                    }
                 } else {
                     currentSongs = data.songs;
                     displaySongs(currentSongs);
@@ -841,9 +854,12 @@ def index():
                 songCard.className = 'song-card';
                 songCard.dataset.songIndex = index;
                 
+                // Use first letter of song name as placeholder
+                const firstLetter = song.name.charAt(0).toUpperCase();
+                
                 songCard.innerHTML = `
                     <div class="song-thumbnail" data-song-name="${song.name} ${song.artist}">
-                        🎵
+                        ${firstLetter}
                         <div class="play-overlay">▶</div>
                     </div>
                     <div class="song-info">
@@ -857,37 +873,7 @@ def index():
                 songCard.addEventListener('contextmenu', (e) => showContextMenu(e, song));
                 
                 songsGrid.appendChild(songCard);
-                
-                // Lazy load thumbnail
-                lazyLoadThumbnail(songCard.querySelector('.song-thumbnail'), song);
             });
-        }
-        
-        // Lazy load thumbnails
-        function lazyLoadThumbnail(element, song) {
-            const observer = new IntersectionObserver((entries) => {
-                entries.forEach(async (entry) => {
-                    if (entry.isIntersecting) {
-                        try {
-                            const songName = `${song.name} ${song.artist}`;
-                            const response = await fetch(`${API_URL}/api/song/thumbnail?name=${encodeURIComponent(songName)}`);
-                            const data = await response.json();
-                            
-                            if (data.thumbnail) {
-                                element.innerHTML = `
-                                    <img src="${data.thumbnail}" alt="${song.name}">
-                                    <div class="play-overlay">▶</div>
-                                `;
-                            }
-                        } catch (error) {
-                            console.error('Error loading thumbnail:', error);
-                        }
-                        observer.unobserve(element);
-                    }
-                });
-            }, { rootMargin: '50px' });
-            
-            observer.observe(element);
         }
         
         // Play song

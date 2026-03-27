@@ -227,10 +227,46 @@ def search_songs():
     if not query:
         return jsonify({"songs": []})
     
+    # First search in database
     results = [
         s for s in SONGS_DB 
         if query in s['name'].lower() or query in s['artist'].lower()
     ]
+    
+    # If no results found in database, try YouTube search and auto-add
+    if len(results) == 0:
+        try:
+            ydl_opts = {
+                'quiet': True,
+                'no_warnings': True,
+                'skip_download': True,
+                'extract_flat': True,
+            }
+            
+            with yt_dlp.YoutubeDL(ydl_opts) as ydl:
+                search_results = ydl.extract_info(f"ytsearch5:{query}", download=False)
+                
+                if 'entries' in search_results:
+                    for entry in search_results['entries'][:5]:
+                        title = entry.get('title', '')
+                        artist = entry.get('uploader', 'Unknown Artist')
+                        
+                        # Create new song entry
+                        new_song = {
+                            "id": len(SONGS_DB) + 1,
+                            "name": title,
+                            "artist": artist,
+                            "language": "other",
+                            "year": 2024
+                        }
+                        
+                        # Add to database
+                        SONGS_DB.append(new_song)
+                        results.append(new_song)
+                        
+                    print(f"Auto-discovered and added {len(results)} songs from YouTube for query: {query}")
+        except Exception as e:
+            print(f"Error searching YouTube: {e}")
     
     # Limit to 100 results for performance
     return jsonify({"songs": results[:100]})

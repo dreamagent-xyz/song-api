@@ -2,6 +2,8 @@
 
 A powerful, fully-functional **Spotify Clone** built with just **2 Python files** - no React, no npm, no complex build tools. Stream over **2 million songs** (1M Hindi + 1M Punjabi) directly from YouTube using real-time integration.
 
+![Spotify Clone Screenshot](screenshot.png)
+
 ---
 
 ## 🚀 Why Use This?
@@ -20,12 +22,14 @@ A powerful, fully-functional **Spotify Clone** built with just **2 Python files*
 
 3. **Production-Ready Features**:
    - ✅ Real-time YouTube streaming (no downloads required)
+   - ✅ **Smart Search**: Auto-discovers songs from YouTube if not in database
+   - ✅ **Dynamic Database**: Automatically adds discovered songs
    - ✅ Advanced search & pagination (50 songs/page)
    - ✅ Playlist management (create, edit, delete)
    - ✅ Language filters (Hindi/Punjabi)
+   - ✅ Fast loading with gradient placeholders
    - ✅ Responsive Spotify-clone UI
    - ✅ Keyboard shortcuts & controls
-   - ✅ Lazy-loaded thumbnails
    - ✅ Auto-cleanup of temp files
 
 4. **Performance Optimized**:
@@ -146,10 +150,13 @@ http://localhost:7897
 - Loop & Shuffle modes
 - Keyboard shortcuts (Space, Arrow keys)
 
-### 🔍 Search & Filter
-- Real-time search by song name or artist
+### 🔍 Smart Search & Discovery
+- **Real-time search** by song name or artist
+- **YouTube Auto-Discovery**: If song not in database, automatically searches YouTube
+- **Auto-Add to Database**: Found songs are instantly added to your library
 - Language filters (All/Hindi/Punjabi)
 - Pagination (2M songs, 50 per page)
+- Fast loading with gradient placeholders
 
 ### 📋 Playlists
 - Create custom playlists
@@ -160,15 +167,17 @@ http://localhost:7897
 ### 🖼️ UI/UX
 - Spotify-inspired dark theme
 - Responsive design (mobile-friendly)
-- Lazy-loaded thumbnails
+- Fast gradient placeholders (no slow loading)
 - Loading indicators
 - Toast notifications
 - Context menus
+- Smooth animations
 
 ### 🎯 Advanced
 - Real YouTube streaming (no downloads)
+- **YouTube Auto-Discovery**: Search any song, even if not in database
+- **Dynamic Database Growth**: Database expands with user searches
 - Auto-delete temp files (10 min)
-- Thumbnail caching
 - Error handling
 - CORS enabled
 
