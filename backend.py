@@ -143,6 +143,11 @@ def download_song(song_name):
             'outtmpl': os.path.join(TEMP_DIR, '%(title)s.%(ext)s'),
             'quiet': True,
             'no_warnings': True,
+            'http_headers': {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'en-us,en;q=0.5',
+            }
         }
         
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -155,30 +160,16 @@ def download_song(song_name):
                 # Schedule auto-delete
                 auto_delete_file(mp3_filename, 600)
                 
-                return mp3_filename, video.get('thumbnail', '')
+                return mp3_filename, ''  # No thumbnail
             return None, None
     except Exception as e:
         print(f"Error downloading {song_name}: {e}")
         return None, None
 
-# Get thumbnail without downloading
+# Thumbnail function disabled to avoid YouTube bot detection
 def get_thumbnail(song_name):
-    try:
-        ydl_opts = {
-            'quiet': True,
-            'no_warnings': True,
-            'skip_download': True,
-        }
-        
-        with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-            info = ydl.extract_info(f"ytsearch:{song_name}", download=False)
-            if 'entries' in info and len(info['entries']) > 0:
-                video = info['entries'][0]
-                return video.get('thumbnail', '')
-            return ''
-    except Exception as e:
-        print(f"Error getting thumbnail for {song_name}: {e}")
-        return ''
+    # Return empty - we use gradient placeholders instead
+    return ''
 
 # API Endpoints
 @app.route('/song-name', methods=['GET'])
@@ -241,10 +232,15 @@ def search_songs():
                 'no_warnings': True,
                 'skip_download': True,
                 'extract_flat': True,
+                'http_headers': {
+                    'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                    'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                    'Accept-Language': 'en-us,en;q=0.5',
+                }
             }
             
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
-                search_results = ydl.extract_info(f"ytsearch5:{query}", download=False)
+                    search_results = ydl.extract_info(f"ytsearch5:{query}", download=False)
                 
                 if 'entries' in search_results:
                     for entry in search_results['entries'][:5]:
@@ -273,12 +269,9 @@ def search_songs():
 
 @app.route('/api/song/thumbnail', methods=['GET'])
 def get_song_thumbnail():
-    song_name = request.args.get('name', '')
-    if not song_name:
-        return jsonify({"error": "Song name required"}), 400
-    
-    thumbnail = get_thumbnail(song_name)
-    return jsonify({"thumbnail": thumbnail})
+    # Disabled to avoid YouTube bot detection on VPS
+    # App uses beautiful gradient placeholders instead
+    return jsonify({"thumbnail": ""})
 
 @app.route('/stream', methods=['GET'])
 def stream_audio():
@@ -291,6 +284,19 @@ def stream_audio():
             'format': 'bestaudio/best',
             'quiet': True,
             'no_warnings': True,
+            'extract_flat': False,
+            'extractor_args': {
+                'youtube': {
+                    'skip': ['hls', 'dash', 'translated_subs']
+                }
+            },
+            # Add headers to avoid bot detection
+            'http_headers': {
+                'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+                'Accept': 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
+                'Accept-Language': 'en-us,en;q=0.5',
+                'Sec-Fetch-Mode': 'navigate',
+            }
         }
         
         with yt_dlp.YoutubeDL(ydl_opts) as ydl:
@@ -299,10 +305,9 @@ def stream_audio():
                 video = info['entries'][0]
                 url = video.get('url', '')
                 if url:
-                    # Return redirect to audio stream URL
                     return jsonify({
                         "stream_url": url,
-                        "thumbnail": video.get('thumbnail', ''),
+                        "thumbnail": "",  # Disabled to avoid bot detection
                         "title": video.get('title', song_name)
                     })
         
