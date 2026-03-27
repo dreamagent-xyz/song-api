@@ -780,7 +780,7 @@ def index():
     <audio id="audioPlayer"></audio>
     
     <script>
-        const API_URL = 'http://localhost:7899';
+        const API_URL = 'http://127.0.0.1:7899';
         
         let currentPage = 1;
         let currentLanguage = 'all';
