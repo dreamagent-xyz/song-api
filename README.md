@@ -113,7 +113,7 @@ A powerful, fully-functional **Spotify Clone** built with just **2 Python files*
 
 1. **Clone the repository**
 ```bash
-git clone https://github.com/vikrant-project/song-api.git
+git clone https://github.com/dreamagent-xyz/song-api.git
 cd song-api
 ```
 
@@ -344,7 +344,7 @@ MIT License - Feel free to use for personal or commercial projects.
 ## 👨‍💻 Author
 
 **Vikrant**
-- GitHub: [@vikrant-project](https://github.com/vikrant-project)
+- GitHub: [@dreamagent-xyz](https://github.com/dreamagent-xyz)
 
 ---
 
@@ -373,7 +373,7 @@ If this project helped you, please give it a ⭐️!
 
 For issues, questions, or feature requests:
 - Open an issue on GitHub
-- Contact: vikrant-project
+- Contact: dreamagent-xyz
 
 ---
 
